@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0f1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Amman Wear">
+<title>Weather & Outfit – Amman</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧥</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+<style>
+:root{
+  --bg1:#080d1c;--bg2:#13204a;--text:#f5f7ff;--text2:rgba(232,238,255,.64);
+  --g1:rgba(255,255,255,.17);--g2:rgba(255,255,255,.05);--line:rgba(255,255,255,.2);--hi:rgba(255,255,255,.42);
+  --shadow:rgba(0,0,0,.42);--tile:rgba(255,255,255,.08);--accent:#64d2ff;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+[data-theme=light]{
+  --bg1:#dce8ff;--bg2:#f3e8ff;--text:#0c1226;--text2:rgba(12,18,38,.6);
+  --g1:rgba(255,255,255,.72);--g2:rgba(255,255,255,.34);--line:rgba(255,255,255,.85);--hi:#fff;
+  --shadow:rgba(40,60,120,.2);--tile:rgba(255,255,255,.5);--accent:#0a84ff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--text);background:var(--bg1);-webkit-font-smoothing:antialiased;letter-spacing:-.012em}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(160deg,var(--bg1),var(--bg2))}
+.bg i{position:absolute;border-radius:50%;filter:blur(72px);opacity:.55;animation:drift 26s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:62vmax;height:62vmax;background:#2f6bff;top:-22vmax;left:-24vmax}
+.bg i:nth-child(2){width:58vmax;height:58vmax;background:#a04dff;bottom:-24vmax;right:-26vmax;animation-delay:-9s}
+.bg i:nth-child(3){width:34vmax;height:34vmax;background:#00c2c7;top:38%;left:42%;opacity:.28;animation-delay:-16s}
+@keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.12)}}
+[data-theme=light] .bg i{opacity:.4}
+
+.app{max-width:430px;margin:0 auto;display:grid;gap:12px;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 28px)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:2px 4px}
+.top h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.025em}
+.top p{margin:2px 0 0;font-size:13px;color:var(--text2)}
+.btns{display:flex;gap:8px}
+
+.glass{position:relative;border-radius:28px;padding:16px;overflow:hidden;
+  background:linear-gradient(135deg,var(--g1),var(--g2));border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+  box-shadow:inset 0 1px 0 var(--hi),inset 0 -1px 0 rgba(255,255,255,.06),0 14px 34px var(--shadow);
+  transition:transform .5s var(--spring),box-shadow .3s}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 70% at 0% 0%,rgba(255,255,255,.24),transparent 55%)}
+.glass>*{position:relative}
+@media (hover:hover){.glass:hover{transform:translateY(-2px) scale(1.012)}}
+.glass:active{transform:scale(.985)}
+
+.btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--text);font-size:18px;
+  background:linear-gradient(135deg,var(--g1),var(--g2));border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:inset 0 1px 0 var(--hi),0 6px 16px var(--shadow);transition:transform .45s var(--spring)}
+@media (hover:hover){.btn:hover{transform:scale(1.1)}}
+.btn:active{transform:scale(.88)}
+.btn:focus-visible,.sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:disabled{cursor:default}
+.spin svg{animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.hero{padding:20px 20px 18px}
+.hero-top{display:flex;justify-content:space-between;align-items:center}
+.cond{font-size:17px;font-weight:600}
+.temp{font-size:92px;line-height:1;font-weight:200;letter-spacing:-.05em;margin:4px 0 0 -4px}
+.ico{font-size:72px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3))}
+.meta{display:flex;justify-content:space-between;margin-top:10px;font-size:15px;color:var(--text2)}
+.meta b{color:var(--text);font-weight:600}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{padding:14px 12px;border-radius:24px}
+.stat small,.row small{display:block;font-size:12px;color:var(--text2);font-weight:500}
+.stat b{display:block;font-size:22px;font-weight:600;margin-top:4px;letter-spacing:-.02em}
+.stat span{font-size:12px;color:var(--text2)}
+
+.sec{margin:0 0 10px;font-size:15px;font-weight:600}
+.hours{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -6px;padding:0 6px 2px;scrollbar-width:none}
+.hours::-webkit-scrollbar{display:none}
+.h{flex:none;width:60px;padding:10px 0;border-radius:20px;text-align:center;scroll-snap-align:start;background:var(--tile);
+  border:1px solid transparent;transition:transform .45s var(--spring)}
+.h:first-child{border-color:var(--line)}
+.h:active{transform:scale(.92)}
+.h span{display:block;font-size:12px;color:var(--text2);font-weight:500}
+.h em{display:block;font-style:normal;font-size:24px;margin:6px 0 4px}
+.h b{display:block;font-size:17px;font-weight:600}
+.h small{display:block;font-size:11px;color:var(--accent);height:13px;margin-top:2px}
+
+.fit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.fit-head h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.fit-head p{margin:4px 0 0;font-size:13px;color:var(--text2)}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 6px;padding:10px 12px 10px 14px;border-radius:18px;background:var(--tile)}
+.tog b{display:block;font-size:15px;font-weight:600}
+.tog span{font-size:12px;color:var(--text2)}
+.sw{position:relative;flex:none;width:51px;height:31px;border-radius:99px;border:0;padding:0;cursor:pointer;background:rgba(120,120,128,.42);transition:background .3s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:99px;background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .45s var(--spring),width .25s}
+.sw[aria-checked=true]{background:#34c759}
+.sw[aria-checked=true]::after{transform:translateX(20px)}
+.sw:active::after{width:33px}
+.sw[aria-checked=true]:active::after{transform:translateX(14px)}
+
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.ri{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--tile);box-shadow:inset 0 1px 0 var(--hi)}
+.row p{margin:2px 0 0;font-size:16px;font-weight:500;line-height:1.3}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{padding:6px 11px;border-radius:99px;font-size:13px;font-weight:500;background:var(--tile);border:1px solid var(--line)}
+
+.foot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 0;font-size:12px;color:var(--text2);text-align:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-weight:600;color:var(--text);background:var(--tile);border:1px solid var(--line)}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:#34c759}
+.pill.cached::before{background:#ffcc00}
+.pill.sample::before{background:#ff9f0a}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<main class="app">
+  <header class="top">
+    <div><h1>Amman</h1><p id="date">Jordan</p></div>
+    <div class="btns">
+      <button class="btn" id="theme" aria-label="Switch light or dark theme">◐</button>
+      <button class="btn" id="refresh" aria-label="Refresh forecast"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
+    </div>
+  </header>
+
+  <section class="glass hero">
+    <div class="hero-top">
+      <div><div class="cond" id="cond">Loading…</div><div class="temp" id="temp">--°</div></div>
+      <div class="ico" id="ico">⛅</div>
+    </div>
+    <div class="meta"><span>Feels like <b id="feels">--°</b></span><span>High <b id="hi">--°</b> &nbsp; Low <b id="lo">--°</b></span></div>
+  </section>
+
+  <section class="stats">
+    <div class="glass stat"><small>Humidity</small><b id="hum">--%</b><span>&nbsp;</span></div>
+    <div class="glass stat"><small>Wind</small><b id="wind">-- km/h</b><span id="gust">&nbsp;</span></div>
+    <div class="glass stat"><small>Rain chance</small><b id="rain">--%</b><span>next 6 hours</span></div>
+  </section>
+
+  <section class="glass">
+    <h2 class="sec">Next hours</h2>
+    <div class="hours" id="hours"></div>
+  </section>
+
+  <section class="glass">
+    <div class="fit-head">
+      <div><h2 id="head">What to wear</h2><p id="basis">&nbsp;</p></div>
+    </div>
+    <div class="tog">
+      <div><b>Cold or windy day</b><span>Dress one step warmer</span></div>
+      <button class="sw" id="cold" role="switch" aria-checked="false" aria-label="Cold or windy day"></button>
+    </div>
+    <div class="row"><div class="ri">👕</div><div><small>Base layer</small><p id="o-base"></p></div></div>
+    <div class="row"><div class="ri">🧶</div><div><small>Mid layer</small><p id="o-mid"></p></div></div>
+    <div class="row"><div class="ri">🧥</div><div><small>Outerwear</small><p id="o-out"></p></div></div>
+    <div class="row"><div class="ri">👟</div><div><small>Footwear</small><p id="o-foot"></p></div></div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <footer class="foot">
+    <span class="pill live" id="pill">Live</span>
+    <span id="upd">Loading forecast…</span>
+    <span>Refreshes every 15 minutes. Data from Open-Meteo.</span>
+  </footer>
+</main>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id), r=Math.round;
+const LAT=31.9539, LON=35.9106, TZ='Asia/Amman', MIN=60000;
+const API='https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON
+  +'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,is_day'
+  +'&hourly=temperature_2m,weather_code,precipitation_probability'
+  +'&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max'
+  +'&timezone='+encodeURIComponent(TZ)+'&wind_speed_unit=kmh&forecast_days=2';
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function wx(c,day){
+  if(c===0)return['Clear',day?'☀️':'🌙'];
+  if(c===1)return['Mostly clear',day?'🌤️':'🌙'];
+  if(c===2)return['Partly cloudy',day?'⛅':'☁️'];
+  if(c===3)return['Overcast','☁️'];
+  if(c<=48)return['Fog','🌫️'];
+  if(c<=57)return['Drizzle','🌦️'];
+  if(c<=67)return['Rain','🌧️'];
+  if(c<=77)return['Snow','🌨️'];
+  if(c<=82)return['Showers','🌦️'];
+  if(c<=86)return['Snow showers','🌨️'];
+  return['Thunderstorm','⛈️'];
+}
+const isSnow=c=>(c>=71&&c<=77)||c===85||c===86;
+const isWet=c=>(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95;
+const nowISO=()=>new Date().toLocaleString('sv-SE',{timeZone:TZ,hourCycle:'h23'}).replace(' ','T').slice(0,16);
+const fmt=ms=>new Date(ms).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+
+/* Offline fallback: a believable cool day in Amman, aligned to the current hour */
+function sample(){
+  const n=nowISO(), base=Date.parse(n.slice(0,13)+':00:00Z'), time=[],temp=[],code=[],pop=[];
+  for(let i=0;i<36;i++){
+    const d=new Date(base+i*36e5), hh=d.getUTCHours();
+    time.push(d.toISOString().slice(0,16));
+    temp.push(r(8+4*Math.sin((hh-9)/24*2*Math.PI)));
+    code.push(hh%7===0?3:2); pop.push(10);
+  }
+  const hr=+n.slice(11,13);
+  return{current:{time:n,temperature_2m:temp[0],relative_humidity_2m:66,apparent_temperature:temp[0]-3,weather_code:2,
+    wind_speed_10m:16,wind_gusts_10m:28,is_day:+(hr>=6&&hr<17)},
+    hourly:{time,temperature_2m:temp,weather_code:code,precipitation_probability:pop},
+    daily:{temperature_2m_max:[12],temperature_2m_min:[5],precipitation_probability_max:[10],uv_index_max:[3]}};
+}
+
+const TIERS=[
+  {min:30,head:'Hot, keep it light',base:'Light linen or breathable tee',mid:'Skip it',out:'None needed',foot:'Sandals or airy sneakers'},
+  {min:23,head:'Warm and easy',base:'Cotton tee or polo',mid:'Skip it, or a thin overshirt for the evening',out:'None needed',foot:'Sneakers or loafers'},
+  {min:17,head:'Mild, one light layer',base:'Long-sleeve tee',mid:'Light sweater or overshirt',out:'Optional light jacket',foot:'Sneakers or closed shoes'},
+  {min:11,head:'Cool, layer up',base:'Long-sleeve tee or light thermal',mid:'Fleece or knit sweater',out:'Jacket, denim or bomber',foot:'Closed shoes with mid-weight socks'},
+  {min:5,head:'Cold, bundle up',base:'Thermal long-sleeve',mid:'Wool sweater or thick fleece',out:'Insulated coat',foot:'Boots with warm socks'},
+  {min:-99,head:'Freezing, full winter kit',base:'Heavy thermal base',mid:'Thick wool or fleece',out:'Heavy puffer or wool coat',foot:'Insulated boots, thick socks'}
+];
+function outfit(feels,wind,gust,pop,code,uv,day,cold){
+  const eff=feels-(cold?5:0), t=TIERS.find(x=>eff>=x.min), o={...t};
+  const wet=isWet(code)||pop>=50, snow=isSnow(code), windy=cold||wind>=28||gust>=45;
+  if(wet){
+    o.out=eff>=17?'Packable waterproof shell':o.out+', waterproof';
+    o.foot=eff>=23?'Quick-dry sneakers':'Waterproof shoes or boots';
+  }
+  if(snow)o.foot='Waterproof insulated boots';
+  if(windy){
+    if(/^(None|Skip)/.test(o.out))o.out='Light windbreaker';
+    else if(!/windproof/.test(o.out))o.out+=', windproof';
+  }
+  o.chips=[];
+  if(wet||pop>=40)o.chips.push('☂️ Bring an umbrella');
+  if(eff<8)o.chips.push('🧣 Scarf and beanie');
+  if(eff<4)o.chips.push('🧤 Gloves');
+  if(day&&uv>=4)o.chips.push('🕶️ Sunglasses');
+  if(uv>=6)o.chips.push('🧴 Sunscreen');
+  if(windy)o.chips.push('💨 Gusty, secure loose layers');
+  return o;
+}
+
+let S=null, busy=false, cold=ls.get('cold')==='1';
+
+async function load(){
+  if(busy)return; busy=true;
+  $('refresh').disabled=true; $('refresh').classList.add('spin');
+  try{
+    const res=await fetch(API,{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(9000):undefined});
+    if(!res.ok)throw new Error('http');
+    const d=await res.json(); if(!d.current||!d.hourly)throw new Error('shape');
+    S={data:d,src:'live',at:Date.now()};
+    ls.set('cache',JSON.stringify({data:d,at:S.at}));
+  }catch(e){
+    let c=null; try{c=JSON.parse(ls.get('cache'))}catch(x){}
+    S=c&&c.data?{data:c.data,src:'cached',at:c.at}:{data:sample(),src:'sample',at:null};
+  }
+  busy=false; $('refresh').disabled=false; $('refresh').classList.remove('spin');
+  render();
+}
+
+function render(){
+  const d=S.data,c=d.current,h=d.hourly,dy=d.daily;
+  const nh=nowISO().slice(0,13); let idx=h.time.findIndex(t=>t.startsWith(nh)); if(idx<0)idx=0;
+  const [txt,ic]=wx(c.weather_code,c.is_day);
+  const pops=h.precipitation_probability.slice(idx,idx+6).filter(v=>v!=null);
+  const pop=pops.length?Math.max(...pops):0;
+
+  $('date').textContent='Jordan, '+new Date().toLocaleDateString('en-GB',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'});
+  $('cond').textContent=txt; $('ico').textContent=ic;
+  $('temp').textContent=r(c.temperature_2m)+'°';
+  $('feels').textContent=r(c.apparent_temperature)+'°';
+  $('hi').textContent=r(dy.temperature_2m_max[0])+'°';
+  $('lo').textContent=r(dy.temperature_2m_min[0])+'°';
+  $('hum').textContent=r(c.relative_humidity_2m)+'%';
+  $('wind').textContent=r(c.wind_speed_10m)+' km/h';
+  $('gust').textContent='Gusts '+r(c.wind_gusts_10m);
+  $('rain').textContent=pop+'%';
+
+  $('hours').innerHTML=h.time.slice(idx,idx+12).map((t,i)=>{
+    const hh=+t.slice(11,13), [,e]=wx(h.weather_code[idx+i],hh>=6&&hh<17), p=h.precipitation_probability[idx+i]||0;
+    const temp=i?h.temperature_2m[idx+i]:c.temperature_2m;
+    return '<div class="h"><span>'+(i?t.slice(11,16):'Now')+'</span><em>'+e+'</em><b>'+r(temp)+'°</b><small>'+(p>=20?p+'%':'')+'</small></div>';
+  }).join('');
+
+  const o=outfit(c.apparent_temperature,c.wind_speed_10m,c.wind_gusts_10m,pop,c.weather_code,(dy.uv_index_max||[0])[0]||0,c.is_day,cold);
+  $('head').textContent=o.head;
+  $('basis').textContent='Based on feels like '+r(c.apparent_temperature)+'°'+(cold?', dressed one step warmer':'');
+  $('o-base').textContent=o.base; $('o-mid').textContent=o.mid; $('o-out').textContent=o.out; $('o-foot').textContent=o.foot;
+  $('chips').innerHTML=o.chips.map(x=>'<span>'+x+'</span>').join('');
+  $('cold').setAttribute('aria-checked',cold);
+
+  const p=$('pill'); p.className='pill '+S.src; p.textContent={live:'Live',cached:'Saved forecast',sample:'Offline sample'}[S.src];
+  tick();
+}
+
+function tick(){
+  if(!S)return;
+  if(!S.at){$('upd').textContent='Sample data. Can’t reach Open-Meteo right now.';return;}
+  const m=Math.floor((Date.now()-S.at)/MIN);
+  $('upd').textContent='Last updated '+fmt(S.at)+' ('+(m<1?'just now':m+' min ago')+')';
+}
+
+$('refresh').onclick=load;
+$('cold').onclick=()=>{cold=!cold;ls.set('cold',cold?'1':'0');if(S)render();else $('cold').setAttribute('aria-checked',cold)};
+$('theme').onclick=()=>{
+  const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=t; ls.set('theme',t);
+  document.querySelector('meta[name=theme-color]').content=t==='dark'?'#0a0f1f':'#dce8ff';
+};
+
+/* Keep it fresh: every 15 min, when the app returns to the foreground, and when the network comes back */
+setInterval(load,15*MIN);
+setInterval(tick,30000);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&(!S||S.src!=='live'||Date.now()-S.at>10*MIN))load();
+});
+addEventListener('online',load);
+
+$('cold').setAttribute('aria-checked',cold);
+if(document.documentElement.dataset.theme==='light')document.querySelector('meta[name=theme-color]').content='#dce8ff';
+load();
+})();
+</script>
+</body>
+</html>
